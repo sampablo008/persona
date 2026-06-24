@@ -23,7 +23,7 @@ export function MessageText({ text, translateEnabled, muted }: Props) {
       <p className="whitespace-pre-wrap">{text}</p>
       {isLoading ? (
         <p
-          className={`mt-1.5 text-xs ${muted ? "text-zinc-400" : "text-zinc-500"}`}
+          className={`mt-1.5 text-xs ${muted ? "text-on-accent/70" : "text-muted-fg"}`}
         >
           translating…
         </p>
@@ -31,7 +31,7 @@ export function MessageText({ text, translateEnabled, muted }: Props) {
       {showTranslation ? (
         <p
           className={`mt-1.5 text-xs leading-relaxed ${
-            muted ? "text-zinc-300" : "text-zinc-600 dark:text-zinc-400"
+            muted ? "text-on-accent/70" : "text-muted-fg"
           }`}
         >
           <span className="font-medium">In English:</span> {translated}

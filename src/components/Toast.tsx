@@ -55,10 +55,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             role="alert"
             className={`pointer-events-auto rounded-lg px-4 py-3 text-sm shadow-lg ${
               toast.type === "error"
-                ? "bg-red-600 text-white"
+                ? "bg-destructive text-white"
                 : toast.type === "success"
-                  ? "bg-emerald-600 text-white"
-                  : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                  ? "bg-accent text-on-accent"
+                  : "bg-foreground text-background"
             }`}
           >
             {toast.message}

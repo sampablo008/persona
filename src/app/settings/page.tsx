@@ -38,8 +38,8 @@ export default async function SettingsHubPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Settings</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
+        <p className="mt-1 text-sm text-muted-fg">
           {isAdmin(profile)
             ? "Profile and AI preferences."
             : "Your account profile."}
@@ -51,10 +51,10 @@ export default async function SettingsHubPage() {
           <li key={card.href}>
             <Link
               href={card.href}
-              className="block rounded-lg border border-zinc-200 bg-white p-5 transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
+              className="block rounded-lg border border-border bg-surface p-5 transition hover:border-border"
             >
               <h2 className="font-medium">{card.title}</h2>
-              <p className="mt-1 text-sm text-zinc-500">{card.description}</p>
+              <p className="mt-1 text-sm text-muted-fg">{card.description}</p>
             </Link>
           </li>
         ))}

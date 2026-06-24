@@ -37,13 +37,13 @@ export function ChatActionsMenu({
         type="button"
         aria-label="Chat options"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-md border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700"
+        className="rounded-md border border-input px-2 py-1 text-sm"
       >
         ⋯
       </button>
       {open ? (
-        <div className="absolute right-0 z-30 mt-1 w-52 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
-          <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800">
+        <div className="absolute right-0 z-30 mt-1 w-52 rounded-lg border border-border bg-surface py-1 shadow-lg">
+          <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-surface-2">
             <input
               type="checkbox"
               checked={aiEnabled}
@@ -54,7 +54,7 @@ export function ChatActionsMenu({
           </label>
           <button
             type="button"
-            className="w-full px-3 py-2 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            className="w-full px-3 py-2 text-left text-sm hover:bg-surface-2"
             onClick={() => {
               onTestPersona();
               setOpen(false);
@@ -62,8 +62,8 @@ export function ChatActionsMenu({
           >
             Test persona
           </button>
-          <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
-          <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800">
+          <div className="my-1 border-t border-border" />
+          <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-surface-2">
             <input
               type="checkbox"
               checked={archived}

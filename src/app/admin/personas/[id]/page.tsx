@@ -45,14 +45,14 @@ export default function AdminEditPersonaPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Edit persona</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Edit persona</h1>
         <LoadingSkeleton variant="form" rows={6} />
       </div>
     );
   }
 
   if (!agent) {
-    return <p className="text-zinc-500">Persona not found.</p>;
+    return <p className="text-muted-fg">Persona not found.</p>;
   }
 
   return (

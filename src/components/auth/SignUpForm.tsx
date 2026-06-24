@@ -59,10 +59,10 @@ export function SignUpForm() {
 
   if (checkEmail) {
     return (
-      <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-center text-sm text-muted-fg">
         We sent a confirmation link to <strong>{email}</strong>. Open it to activate your account,
         then{" "}
-        <Link href="/login" className="text-blue-600 hover:underline dark:text-blue-400">
+        <Link href="/login" className="text-primary hover:underline">
           sign in
         </Link>
         .
@@ -82,7 +82,7 @@ export function SignUpForm() {
           autoComplete="name"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+          className="w-full rounded-md border border-input px-3 py-2 text-sm"
         />
       </div>
 
@@ -97,7 +97,7 @@ export function SignUpForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+          className="w-full rounded-md border border-input px-3 py-2 text-sm"
         />
       </div>
 
@@ -113,25 +113,25 @@ export function SignUpForm() {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+          className="w-full rounded-md border border-input px-3 py-2 text-sm"
         />
-        <p className="text-xs text-zinc-500">At least 8 characters</p>
+        <p className="text-xs text-muted-fg">At least 8 characters</p>
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        className="w-full rounded-md bg-primary px-4 py-2 text-sm text-on-primary hover:bg-primary-hover disabled:opacity-50"
       >
         {loading ? "Creating account…" : "Create account"}
       </button>
 
       <div className="relative py-2">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-zinc-200 dark:border-zinc-700" />
+          <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-2 text-zinc-500 dark:bg-zinc-900">or</span>
+          <span className="bg-surface px-2 text-muted-fg">or</span>
         </div>
       </div>
 
@@ -139,7 +139,7 @@ export function SignUpForm() {
         type="button"
         disabled={loading}
         onClick={handleGoogleSignUp}
-        className="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-zinc-700"
+        className="w-full rounded-md border border-input px-4 py-2 text-sm disabled:opacity-50"
       >
         Continue with Google
       </button>

@@ -145,7 +145,7 @@ export function AgentForm({ mode, initial }: Props) {
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="rounded-md bg-destructive-bg px-3 py-2 text-sm text-destructive-fg">
           {error}
         </p>
       ) : null}
@@ -168,7 +168,7 @@ export function AgentForm({ mode, initial }: Props) {
             disabled={isSubmitting}
             onText={(text) => updateField("personaRaw", text)}
           />
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-muted-fg">
             Full document stored here. On save, a compact core + searchable
             chunks are generated for low-cost chat.
           </p>
@@ -183,12 +183,12 @@ export function AgentForm({ mode, initial }: Props) {
       </Field>
 
       {mode === "edit" && initial?.personaCore ? (
-        <details className="rounded-md border border-zinc-200 p-3 text-sm dark:border-zinc-700">
-          <summary className="cursor-pointer font-medium text-zinc-700 dark:text-zinc-300">
+        <details className="rounded-md border border-border p-3 text-sm">
+          <summary className="cursor-pointer font-medium text-muted-fg">
             Compiled persona core ({initial.personaCore.length.toLocaleString()}{" "}
             chars — used in chat)
           </summary>
-          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-xs text-zinc-600 dark:text-zinc-400">
+          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-xs text-muted-fg">
             {initial.personaCore}
           </pre>
         </details>
@@ -214,12 +214,12 @@ export function AgentForm({ mode, initial }: Props) {
       </Field>
 
       {mode === "edit" && initial?.goalCore ? (
-        <details className="rounded-md border border-zinc-200 p-3 text-sm dark:border-zinc-700">
-          <summary className="cursor-pointer font-medium text-zinc-700 dark:text-zinc-300">
+        <details className="rounded-md border border-border p-3 text-sm">
+          <summary className="cursor-pointer font-medium text-muted-fg">
             Compiled goal core ({initial.goalCore.length.toLocaleString()} chars
             — used in chat)
           </summary>
-          <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap text-xs text-zinc-600 dark:text-zinc-400">
+          <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap text-xs text-muted-fg">
             {initial.goalCore}
           </pre>
         </details>
@@ -246,7 +246,7 @@ export function AgentForm({ mode, initial }: Props) {
           <option value="openrouter">OpenRouter</option>
         </select>
         {!providersLoading && selectedProviderConfigured === false ? (
-          <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          <p className="mt-2 rounded-md border border-warning/30 bg-warning-bg px-3 py-2 text-sm text-warning-fg">
             <code>{PROVIDER_ENV_KEYS[form.provider]}</code> is not set. Add it in{" "}
             <a href="/admin/providers" className="underline">
               Settings
@@ -311,7 +311,7 @@ export function AgentForm({ mode, initial }: Props) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover disabled:opacity-50"
       >
         {isSubmitting ? "Saving..." : mode === "create" ? "Create persona" : "Save changes"}
       </button>
@@ -328,7 +328,7 @@ function Field({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+      <span className="text-sm font-medium text-muted-fg">
         {label}
       </span>
       {children}
@@ -337,4 +337,4 @@ function Field({
 }
 
 const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
+  "w-full rounded-md border border-input bg-surface px-3 py-2 text-sm";

@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/Toast";
+import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Inbox } from "@/components/icons";
 import { ChatSidebar } from "@/components/inbox/ChatSidebar";
 import { ChatThread } from "@/components/inbox/ChatThread";
 import { PersonaPreviewModal } from "@/components/inbox/PersonaPreviewModal";
@@ -198,20 +201,35 @@ export function InboxView() {
     selected?.session_status === "connected" && !selectedChat?.is_archived;
 
   if (accountsLoading) {
-    return <p className="text-zinc-500">Loading accounts…</p>;
+    return (
+      <div className="flex h-full min-h-0 flex-col gap-3">
+        <Skeleton className="h-8 w-48" />
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 md:grid-cols-[minmax(260px,1fr)_minmax(0,3fr)]">
+          <div className="space-y-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-16 w-full" />
+            ))}
+          </div>
+          <Skeleton className="hidden h-full w-full md:block" />
+        </div>
+      </div>
+    );
   }
 
   if (accounts.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-zinc-300 p-12 text-center">
-        <p className="text-zinc-600 dark:text-zinc-400">
-          Link a WhatsApp account to open your inbox.
+      <div className="mx-auto flex max-w-md flex-col items-center rounded-md border border-dashed border-border bg-surface p-12 text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Inbox className="h-6 w-6" />
+        </span>
+        <h2 className="mt-4 text-base font-semibold text-foreground">
+          No WhatsApp account linked
+        </h2>
+        <p className="mt-1 text-sm text-muted-fg">
+          Connect an account to start handling conversations in your inbox.
         </p>
-        <Link
-          href="/accounts"
-          className="mt-4 inline-block rounded-md bg-zinc-900 px-4 py-2 text-sm text-white dark:bg-zinc-100 dark:text-zinc-900"
-        >
-          Manage accounts
+        <Link href="/accounts" className="mt-5">
+          <Button>Link WhatsApp account</Button>
         </Link>
       </div>
     );
@@ -234,7 +252,7 @@ export function InboxView() {
       />
 
       {!canSend && selected ? (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p className="rounded-md bg-warning-bg px-3 py-2 text-sm text-warning-fg">
           Account not connected.{" "}
           <Link href="/accounts" className="underline">
             Reconnect
@@ -243,7 +261,7 @@ export function InboxView() {
         </p>
       ) : null}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 md:grid-cols-[minmax(260px,1fr)_minmax(0,3fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-xl border border-border md:grid-cols-[minmax(260px,1fr)_minmax(0,3fr)]">
         <div
           className={`min-h-0 overflow-hidden ${hideSidebarOnMobile ? "hidden md:block" : "block"}`}
         >

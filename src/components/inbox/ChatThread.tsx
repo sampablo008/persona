@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import { Inbox } from "@/components/icons";
 import { MessageBubble } from "@/components/inbox/MessageBubble";
 import { MessageComposer } from "@/components/inbox/MessageComposer";
 import { ChatReplySuggestion } from "@/components/inbox/ChatReplySuggestion";
@@ -74,8 +75,16 @@ export function ChatThread({
 
   if (!chat) {
     return (
-      <div className="flex h-full flex-col items-center justify-center text-zinc-500">
-        <p>Select a conversation</p>
+      <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-muted-fg">
+          <Inbox className="h-6 w-6" />
+        </span>
+        <div>
+          <p className="text-sm font-medium text-foreground">No conversation selected</p>
+          <p className="mt-0.5 text-sm text-muted-fg">
+            Pick a chat from the list to view messages.
+          </p>
+        </div>
       </div>
     );
   }
@@ -95,7 +104,7 @@ export function ChatThread({
     : latestInboundReferenceText(messages);
 
   return (
-    <div className="flex h-full flex-col bg-zinc-50 dark:bg-zinc-900/50">
+    <div className="flex h-full flex-col bg-background">
       <ChatThreadHeader
         chat={chat}
         agents={agents}
@@ -110,7 +119,7 @@ export function ChatThread({
           <button
             type="button"
             onClick={onLoadMore}
-            className="mb-4 w-full text-center text-xs text-blue-600 hover:underline dark:text-blue-400"
+            className="mb-4 w-full text-center text-xs text-primary hover:underline"
           >
             Load older messages
           </button>
@@ -119,7 +128,7 @@ export function ChatThread({
         {isLoading ? <LoadingSkeleton variant="chat" rows={6} /> : null}
 
         {!isLoading && messages.length === 0 ? (
-          <p className="text-center text-sm text-zinc-500">No messages in this chat yet.</p>
+          <p className="text-center text-sm text-muted-fg">No messages in this chat yet.</p>
         ) : null}
 
         <div className="space-y-4">

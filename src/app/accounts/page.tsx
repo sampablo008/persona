@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState, useCallback, useEffect } from "react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Card, CardBody } from "@/components/ui/Card";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { useToast } from "@/components/Toast";
 import { WaAccountList } from "@/components/wa/WaAccountList";
@@ -90,17 +93,14 @@ export default function AccountsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold">WhatsApp</h1>
-          <p className="text-sm text-zinc-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">WhatsApp</h1>
+          <p className="text-sm text-muted-fg">
             Connect a number, then open the inbox to chat with AI reply suggestions.
           </p>
         </div>
         {hasConnected ? (
-          <Link
-            href="/inbox"
-            className="rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white"
-          >
-            Open inbox
+          <Link href="/inbox">
+            <Button variant="primary">Open inbox</Button>
           </Link>
         ) : null}
       </div>
@@ -114,16 +114,18 @@ export default function AccountsPage() {
       ) : null}
 
       {isAdmin ? (
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="text-sm font-medium">System status</h2>
-          <div className="mt-3">
-            <SystemStatusPanel />
-          </div>
-        </section>
+        <Card>
+          <CardBody>
+            <h2 className="text-sm font-medium">System status</h2>
+            <div className="mt-3">
+              <SystemStatusPanel />
+            </div>
+          </CardBody>
+        </Card>
       ) : null}
 
       {selected?.session_status === "connected" ? (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+        <div className="rounded-lg border border-success/30 bg-success-bg px-4 py-3 text-sm text-success-fg">
           <strong>{selected.display_name || selected.phone}</strong> is connected.{" "}
           <Link href="/inbox" className="underline">
             Open inbox →
@@ -132,27 +134,26 @@ export default function AccountsPage() {
       ) : null}
 
       <WaTosGate onBlockedChange={setTosBlocked}>
-        <section className="space-y-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <section className="space-y-3 rounded-lg border border-border p-4">
           <h2 className="text-sm font-medium">Add account</h2>
           <form onSubmit={handleAddAccount} className="flex flex-wrap gap-3">
-            <input
+            <Input
               type="text"
               placeholder="Label (e.g. Support line)"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               disabled={atLimit || adding || tosBlocked}
-              className="min-w-[200px] flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className="min-w-[200px] flex-1"
             />
-            <button
+            <Button
               type="submit"
               disabled={atLimit || adding || tosBlocked}
-              className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
             >
               {adding ? "Creating…" : "Add account"}
-            </button>
+            </Button>
           </form>
           {atLimit ? (
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted-fg">
               Limit: {MAX_WA_ACCOUNTS_PER_USER} accounts per user.
             </p>
           ) : null}
@@ -163,9 +164,12 @@ export default function AccountsPage() {
         <h2 className="text-sm font-medium">Your accounts</h2>
         {isLoading ? <LoadingSkeleton variant="table" rows={3} /> : null}
         {!isLoading && accounts.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
-            No accounts yet. Add one above and scan the QR code in WhatsApp → Linked devices.
-          </p>
+          <div className="rounded-md border border-dashed border-border bg-surface p-8 text-center">
+            <p className="font-medium text-foreground">No accounts yet</p>
+            <p className="mt-1 text-sm text-muted-fg">
+              Add one above and scan the QR code in WhatsApp → Linked devices.
+            </p>
+          </div>
         ) : null}
         {!isLoading && accounts.length > 0 ? (
           <WaAccountList accounts={accounts} agents={agents} onRefresh={refetch} />

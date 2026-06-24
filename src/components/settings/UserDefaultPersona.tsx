@@ -54,11 +54,11 @@ export function UserDefaultPersona() {
     }
   }
 
-  if (loading) return <p className="text-sm text-zinc-500">Loading…</p>;
+  if (loading) return <p className="text-sm text-muted-fg">Loading…</p>;
 
   if (agents.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-zinc-300 p-4 text-sm text-zinc-500 dark:border-zinc-700">
+      <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-fg">
         No personas available yet. An admin must create personas before you can set a default.
       </p>
     );
@@ -68,18 +68,18 @@ export function UserDefaultPersona() {
     <form
       id="default-persona"
       onSubmit={handleSave}
-      className="max-w-lg scroll-mt-6 space-y-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+      className="max-w-lg scroll-mt-6 space-y-3 rounded-lg border border-border p-4"
     >
       <div>
         <h2 className="text-sm font-medium">Default persona</h2>
-        <p className="mt-1 text-xs text-zinc-500">
+        <p className="mt-1 text-xs text-muted-fg">
           Used in inbox when a chat is set to &quot;Inherit default&quot;.
         </p>
       </div>
       <select
         value={personaId}
         onChange={(e) => setPersonaId(e.target.value)}
-        className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        className="w-full rounded-md border border-input px-3 py-2 text-sm"
       >
         <option value="">None (first available)</option>
         {agents.map((a) => (
@@ -91,7 +91,7 @@ export function UserDefaultPersona() {
       <button
         type="submit"
         disabled={saving}
-        className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        className="rounded-md bg-primary px-3 py-1.5 text-sm text-on-primary hover:bg-primary-hover disabled:opacity-50"
       >
         {saving ? "Saving…" : "Save default"}
       </button>

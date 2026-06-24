@@ -41,7 +41,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
   return (
     <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
       <div className="space-y-1">
-        <label className="text-sm font-medium text-zinc-500">Email</label>
+        <label className="text-sm font-medium text-muted-fg">Email</label>
         <p className="text-sm">{profile.email ?? "—"}</p>
       </div>
 
@@ -54,7 +54,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           type="text"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+          className="w-full rounded-md border border-input px-3 py-2 text-sm"
         />
       </div>
 
@@ -68,14 +68,14 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
           placeholder="https://"
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+          className="w-full rounded-md border border-input px-3 py-2 text-sm"
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        className="rounded-md bg-primary px-4 py-2 text-sm text-on-primary hover:bg-primary-hover disabled:opacity-50"
       >
         {loading ? "Saving…" : "Save changes"}
       </button>

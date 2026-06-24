@@ -15,20 +15,20 @@ export default function InboxError({
   }, [error]);
 
   return (
-    <div className="rounded-lg border border-red-200 bg-red-50 p-6 dark:border-red-900 dark:bg-red-950">
-      <h2 className="font-medium text-red-900 dark:text-red-200">Inbox failed to load</h2>
-      <p className="mt-2 text-sm text-red-800 dark:text-red-300">
+    <div className="rounded-lg border border-destructive/30 bg-destructive-bg p-6">
+      <h2 className="font-medium text-destructive-fg">Inbox failed to load</h2>
+      <p className="mt-2 text-sm text-destructive-fg">
         {error.message || "Something went wrong. Check Supabase auth and migrations."}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button
           type="button"
           onClick={reset}
-          className="rounded-md bg-red-900 px-3 py-1.5 text-sm text-white dark:bg-red-200 dark:text-red-950"
+          className="rounded-md bg-destructive px-3 py-1.5 text-sm text-white"
         >
           Try again
         </button>
-        <Link href="/accounts" className="text-sm text-red-800 underline dark:text-red-300">
+        <Link href="/accounts" className="text-sm text-destructive-fg underline">
           WhatsApp accounts
         </Link>
       </div>

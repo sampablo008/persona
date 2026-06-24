@@ -33,7 +33,7 @@ export function ChatAvatar({ chat, size = "sm", className = "" }: ChatAvatarProp
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-full bg-zinc-200 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 ${dim} ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-surface-2 font-medium text-muted-fg ${dim} ${className}`}
       aria-hidden
     >
       {initial}

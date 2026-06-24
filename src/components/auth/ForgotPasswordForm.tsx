@@ -31,7 +31,7 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-center text-sm text-muted-fg">
         If an account exists for <strong>{email}</strong>, you will receive a reset link shortly.
       </p>
     );
@@ -50,20 +50,20 @@ export function ForgotPasswordForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+          className="w-full rounded-md border border-input px-3 py-2 text-sm"
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        className="w-full rounded-md bg-primary px-4 py-2 text-sm text-on-primary hover:bg-primary-hover disabled:opacity-50"
       >
         {loading ? "Sending…" : "Send reset link"}
       </button>
 
       <p className="text-center text-sm">
-        <Link href="/login" className="text-blue-600 hover:underline dark:text-blue-400">
+        <Link href="/login" className="text-primary hover:underline">
           Back to sign in
         </Link>
       </p>

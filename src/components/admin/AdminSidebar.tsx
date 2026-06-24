@@ -17,7 +17,7 @@ export function AdminSidebar() {
 
   return (
     <aside className="w-full shrink-0 md:w-52">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-fg">
         Admin
       </p>
       <nav className="flex flex-row flex-wrap gap-1 md:flex-col">
@@ -31,8 +31,8 @@ export function AdminSidebar() {
               href={item.href}
               className={`rounded-md px-3 py-2 text-sm ${
                 active
-                  ? "bg-zinc-900 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+                  ? "bg-primary font-medium text-on-primary hover:bg-primary-hover"
+                  : "text-muted-fg hover:bg-surface-2"
               }`}
             >
               {item.label}
@@ -40,11 +40,11 @@ export function AdminSidebar() {
           );
         })}
       </nav>
-      <div className="mt-6 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-        <p className="mb-2 text-xs text-zinc-500">Operator view</p>
+      <div className="mt-6 border-t border-border pt-4">
+        <p className="mb-2 text-xs text-muted-fg">Operator view</p>
         <Link
           href="/inbox"
-          className="text-sm text-violet-600 hover:underline dark:text-violet-400"
+          className="text-sm text-primary hover:underline"
         >
           Open inbox →
         </Link>

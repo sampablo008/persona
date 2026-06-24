@@ -26,7 +26,7 @@ export default function AdminOverviewPage() {
   if (loading) return <LoadingSkeleton variant="table" rows={4} />;
 
   if (!data) {
-    return <p className="text-zinc-500">Could not load overview.</p>;
+    return <p className="text-muted-fg">Could not load overview.</p>;
   }
 
   const cards = [
@@ -46,8 +46,8 @@ export default function AdminOverviewPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Overview</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Overview</h1>
+        <p className="mt-1 text-sm text-muted-fg">
           Platform health and recent activity.
         </p>
       </div>
@@ -57,9 +57,9 @@ export default function AdminOverviewPage() {
           <Link
             key={card.label}
             href={card.href}
-            className="rounded-xl border border-zinc-200 bg-white p-5 transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900"
+            className="rounded-xl border border-border bg-surface p-5 transition hover:border-border"
           >
-            <p className="text-sm text-zinc-500">{card.label}</p>
+            <p className="text-sm text-muted-fg">{card.label}</p>
             <p className="mt-2 text-2xl font-semibold">{card.value}</p>
           </Link>
         ))}
@@ -68,13 +68,18 @@ export default function AdminOverviewPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Recent activity</h2>
         {data.recentAudit.length === 0 ? (
-          <p className="text-sm text-zinc-500">No recent events.</p>
+          <div className="rounded-md border border-dashed border-border bg-surface p-8 text-center">
+            <p className="font-medium text-foreground">No recent events</p>
+            <p className="mt-1 text-sm text-muted-fg">
+              Admin actions will appear here as they happen.
+            </p>
+          </div>
         ) : (
-          <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+          <ul className="divide-y divide-border rounded-lg border border-border">
             {data.recentAudit.map((row, i) => (
               <li key={i} className="flex justify-between px-4 py-2 text-sm">
                 <span>{row.action.replace(/_/g, " ")}</span>
-                <span className="text-zinc-500">
+                <span className="text-muted-fg">
                   {new Date(row.created_at).toLocaleString()}
                 </span>
               </li>

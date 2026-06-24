@@ -56,14 +56,14 @@ export function ChatThreadHeader({
   }, [chat.id, chat.persona_id]);
 
   return (
-    <header className="space-y-2 border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
+    <header className="space-y-2 border-b border-border bg-surface px-4 py-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-3">
           {onBack ? (
             <button
               type="button"
               onClick={onBack}
-              className="mt-2 shrink-0 rounded-md border border-zinc-300 px-2 py-1 text-xs md:hidden dark:border-zinc-700"
+              className="mt-2 shrink-0 rounded-md border border-input px-2 py-1 text-xs md:hidden"
               aria-label="Back to chats"
             >
               ←
@@ -73,7 +73,7 @@ export function ChatThreadHeader({
           <div className="min-w-0">
             <h2 className="truncate font-medium">{chatDisplayName(chat)}</h2>
             {subtitle ? (
-              <p className="truncate text-xs text-zinc-500">{subtitle}</p>
+              <p className="truncate text-xs text-muted-fg">{subtitle}</p>
             ) : null}
           </div>
         </div>
@@ -108,7 +108,7 @@ export function ChatThreadHeader({
       </div>
 
       {archived ? (
-        <p className="rounded-md bg-zinc-100 px-3 py-2 text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+        <p className="rounded-md bg-surface-2 px-3 py-2 text-xs text-muted-fg">
           Archived — hidden from inbox. AI suggestions and sending are disabled.
         </p>
       ) : null}

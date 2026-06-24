@@ -2,26 +2,29 @@
 
 import { useState } from "react";
 import { TranslatedText } from "@/components/inbox/TranslatedText";
+import { AlertCircle, Check, CheckCheck, Clock, Reply } from "@/components/icons";
 import type { WaMessage } from "@/schemas/wa";
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-function statusLabel(status: WaMessage["status"]) {
+/** Status conveyed by icon + accessible label (not color/glyph alone). */
+function StatusIcon({ status }: { status: WaMessage["status"] }) {
+  const cls = "h-3.5 w-3.5";
   switch (status) {
     case "read":
-      return "✓✓";
+      return <CheckCheck className={`${cls} text-on-accent`} aria-label="Read" role="img" />;
     case "delivered":
-      return "✓✓";
+      return <CheckCheck className={cls} aria-label="Delivered" role="img" />;
     case "sent":
-      return "✓";
+      return <Check className={cls} aria-label="Sent" role="img" />;
     case "pending":
-      return "…";
+      return <Clock className={cls} aria-label="Sending" role="img" />;
     case "failed":
-      return "!";
+      return <AlertCircle className={cls} aria-label="Failed to send" role="img" />;
     default:
-      return "";
+      return null;
   }
 }
 
@@ -95,23 +98,11 @@ export function MessageBubble({
       onClick={() => onReply?.(message)}
       title="Reply to this message"
       aria-label="Reply to this message"
-      className={`shrink-0 rounded-full border border-zinc-200 bg-white p-1.5 text-zinc-500 shadow-sm transition hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100 ${
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-muted-fg shadow-sm transition hover:text-foreground md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 ${
         isReplyTarget ? "md:opacity-100" : ""
       }`}
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        className="h-3.5 w-3.5"
-        aria-hidden="true"
-      >
-        <path
-          fillRule="evenodd"
-          d="M8.78 4.22a.75.75 0 0 1 0 1.06L5.56 8.5h6.69A4.75 4.75 0 0 1 17 13.25v2a.75.75 0 0 1-1.5 0v-2A3.25 3.25 0 0 0 12.25 10H5.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 0 1 1.06 0Z"
-          clipRule="evenodd"
-        />
-      </svg>
+      <Reply className="h-4 w-4" />
     </button>
   ) : null;
 
@@ -122,9 +113,9 @@ export function MessageBubble({
       <div
         className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm shadow-sm transition ${
           isMe
-            ? "rounded-br-md bg-emerald-600 text-white"
-            : "rounded-bl-md bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
-        } ${isReplyTarget ? "ring-2 ring-violet-400 dark:ring-violet-500" : ""}`}
+            ? "rounded-br-md bg-accent text-on-accent"
+            : "rounded-bl-md bg-surface text-foreground"
+        } ${isReplyTarget ? "ring-2 ring-ring" : ""}`}
       >
         {message.media_url && message.message_type === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -144,7 +135,7 @@ export function MessageBubble({
         {subtext ? (
           <p
             className={`mb-1 text-[10px] uppercase tracking-wide ${
-              isMe ? "text-emerald-200" : "text-zinc-400"
+              isMe ? "text-on-accent/70" : "text-muted-fg"
             }`}
           >
             {subtext}
@@ -158,9 +149,9 @@ export function MessageBubble({
           italic={mediaPending}
           originalClassName="whitespace-pre-wrap break-words"
           translationClassName={`mt-1.5 text-[10px] leading-relaxed ${
-            isMe ? "text-emerald-200" : "text-zinc-500 dark:text-zinc-400"
+            isMe ? "text-on-accent/70" : "text-muted-fg"
           }`}
-          loadingClassName={`mt-1.5 text-[10px] ${isMe ? "text-emerald-200" : "text-zinc-400"}`}
+          loadingClassName={`mt-1.5 text-[10px] ${isMe ? "text-on-accent/70" : "text-muted-fg"}`}
         />
 
         {mediaPending && onEnrichMedia ? (
@@ -168,7 +159,7 @@ export function MessageBubble({
             type="button"
             disabled={enriching}
             onClick={handleEnrich}
-            className={`mt-2 text-xs underline ${isMe ? "text-emerald-100" : "text-blue-600 dark:text-blue-400"}`}
+            className={`mt-2 text-xs underline ${isMe ? "text-on-accent/70" : "text-primary"}`}
           >
             {enriching ? "Processing…" : "Process now"}
           </button>
@@ -176,11 +167,11 @@ export function MessageBubble({
 
         <div
           className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
-            isMe ? "text-emerald-100" : "text-zinc-400"
+            isMe ? "text-on-accent/70" : "text-muted-fg"
           }`}
         >
-          <span>{formatTime(message.timestamp)}</span>
-          {isMe ? <span>{statusLabel(message.status)}</span> : null}
+          <span className="nums-tabular">{formatTime(message.timestamp)}</span>
+          {isMe ? <StatusIcon status={message.status} /> : null}
         </div>
       </div>
       {replyButton}

@@ -11,13 +11,13 @@ export default function LoginPage() {
       footer={
         <>
           No account?{" "}
-          <Link href="/signup" className="text-blue-600 hover:underline dark:text-blue-400">
+          <Link href="/signup" className="text-primary hover:underline">
             Create one
           </Link>
         </>
       }
     >
-      <Suspense fallback={<p className="text-center text-sm text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-center text-sm text-muted-fg">Loading…</p>}>
         <LoginForm />
       </Suspense>
     </AuthCard>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavMobileMenu } from "@/components/NavMobileMenu";
 import { NavUserMenu } from "@/components/nav/NavUserMenu";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useViewerProfile } from "@/hooks/useViewerProfile";
 import {
   ADMIN_NAV_LINKS,
@@ -13,8 +14,8 @@ import {
 
 function navLinkClass(active: boolean): string {
   return active
-    ? "rounded-md bg-zinc-100 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
-    : "rounded-md px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100";
+    ? "rounded-md bg-surface-2 px-3 py-1.5 text-sm font-medium text-foreground"
+    : "rounded-md px-3 py-1.5 text-sm text-muted-fg hover:bg-surface-2 hover:text-foreground";
 }
 
 export function Nav() {
@@ -24,17 +25,22 @@ export function Nav() {
   const homeHref = isAdmin ? "/admin" : "/inbox";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+    <header className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur">
       <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           <Link
             href={homeHref}
-            className="shrink-0 pr-2 text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:pr-4 sm:text-base"
+            className="flex shrink-0 items-center gap-2 pr-2 sm:pr-4"
           >
-            Persona
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-on-primary text-sm font-bold">
+              P
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
+              Persona
+            </span>
           </Link>
           {!loading ? (
-            <div className="hidden items-center gap-0.5 border-l border-zinc-200 pl-2 dark:border-zinc-800 sm:pl-4 md:flex">
+            <div className="hidden items-center gap-0.5 border-l border-border pl-2 sm:pl-4 md:flex">
               {links.map((link) => (
                 <Link
                   key={link.href}
@@ -48,16 +54,18 @@ export function Nav() {
           ) : null}
         </div>
 
-        <div className="hidden md:block">
-          <NavUserMenu profile={profile} loading={loading} />
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <div className="hidden md:block">
+            <NavUserMenu profile={profile} loading={loading} />
+          </div>
+          <NavMobileMenu
+            isAdmin={isAdmin}
+            loading={loading}
+            profile={profile}
+            pathname={pathname}
+          />
         </div>
-
-        <NavMobileMenu
-          isAdmin={isAdmin}
-          loading={loading}
-          profile={profile}
-          pathname={pathname}
-        />
       </nav>
     </header>
   );

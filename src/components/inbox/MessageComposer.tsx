@@ -44,7 +44,7 @@ export function MessageComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex gap-2 border-t border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950"
+      className="flex gap-2 border-t border-border bg-surface p-3"
     >
       <textarea
         rows={2}
@@ -58,12 +58,12 @@ export function MessageComposer({
         }}
         disabled={disabled || sending}
         placeholder={disabled ? "Connect WhatsApp to send messages" : "Type a message…"}
-        className="max-h-32 min-h-[48px] flex-1 resize-none rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        className="max-h-32 min-h-[48px] flex-1 resize-none rounded-md border border-input px-3 py-2 text-sm"
       />
       <button
         type="submit"
         disabled={disabled || sending || !text.trim()}
-        className="shrink-0 self-end rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="shrink-0 self-end rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-hover disabled:opacity-50"
       >
         {sending ? "…" : "Send"}
       </button>

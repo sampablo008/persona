@@ -1,5 +1,5 @@
 import type { proto, WAMessage } from "@whiskeysockets/baileys";
-import { getContentType } from "@whiskeysockets/baileys";
+import { getContentType, normalizeMessageContent } from "@whiskeysockets/baileys";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { WaMessageType, WaMessageStatus, WorkerDatabase } from "./supabase.js";
 
@@ -126,7 +126,10 @@ export async function upsertMessage(
   const remoteJid = msg.key.remoteJid;
   if (!waMessageId || !remoteJid) return null;
 
-  const message_type = mapMessageType(msg.message ?? undefined);
+  // Unwrap ephemeral/viewOnce/deviceSent envelopes so disappearing-message and
+  // view-once chats resolve to their real type/body instead of falling to "other".
+  const content = normalizeMessageContent(msg.message ?? undefined);
+  const message_type = mapMessageType(content);
 
   const { data, error } = await supabase
     .from("wa_messages")
@@ -135,9 +138,9 @@ export async function upsertMessage(
         chat_id: chatId,
         wa_message_id: waMessageId,
         from_me: Boolean(msg.key.fromMe),
-        body: extractBody(msg.message ?? undefined),
+        body: extractBody(content),
         message_type,
-        quoted_wa_message_id: msg.message?.extendedTextMessage?.contextInfo?.stanzaId ?? null,
+        quoted_wa_message_id: content?.extendedTextMessage?.contextInfo?.stanzaId ?? null,
         timestamp: messageTimestampIso(msg),
         status,
       },

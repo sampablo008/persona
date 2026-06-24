@@ -51,21 +51,21 @@ export function SystemStatusPanel() {
   }, []);
 
   if (loading) {
-    return <p className="text-sm text-zinc-500">Checking services…</p>;
+    return <p className="text-sm text-muted-fg">Checking services…</p>;
   }
 
   return (
     <ul className="space-y-2 text-sm">
       {rows.map((row) => (
         <li key={row.label} className="flex items-center justify-between gap-4">
-          <span className="text-zinc-700 dark:text-zinc-300">{row.label}</span>
+          <span className="text-muted-fg">{row.label}</span>
           <span
             className={
               row.ok === null
-                ? "text-zinc-500"
+                ? "text-muted-fg"
                 : row.ok
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-red-600 dark:text-red-400"
+                  ? "text-success"
+                  : "text-destructive"
             }
           >
             {row.ok === null ? "—" : row.ok ? "OK" : "Error"}

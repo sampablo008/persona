@@ -5,6 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/Toast";
+import { Button } from "@/components/ui/Button";
+import { Input, Label } from "@/components/ui/Input";
+import { GoogleLogo } from "@/components/ui/GoogleLogo";
 
 export function LoginForm() {
   const router = useRouter();
@@ -12,7 +15,16 @@ export function LoginForm() {
   const { showToast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  function validateEmail() {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailError("Enter a valid email address.");
+    } else {
+      setEmailError(null);
+    }
+  }
 
   const next = searchParams.get("next") ?? "/";
   const authError = searchParams.get("error");
@@ -48,71 +60,74 @@ export function LoginForm() {
   return (
     <form onSubmit={handleEmailLogin} className="space-y-4">
       {authError ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p
+          role="alert"
+          className="rounded-sm bg-destructive-bg px-3 py-2 text-sm text-destructive-fg"
+        >
           Sign-in failed. Please try again.
         </p>
       ) : null}
 
-      <div className="space-y-1">
-        <label htmlFor="email" className="text-sm font-medium">
-          Email
-        </label>
-        <input
+      <div className="space-y-1.5">
+        <Label htmlFor="email">Email</Label>
+        <Input
           id="email"
           type="email"
           required
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+          onBlur={validateEmail}
+          aria-invalid={emailError ? true : undefined}
+          aria-describedby={emailError ? "email-error" : undefined}
         />
+        {emailError ? (
+          <p id="email-error" className="text-xs text-destructive">
+            {emailError}
+          </p>
+        ) : null}
       </div>
 
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label htmlFor="password" className="text-sm font-medium">
-            Password
-          </label>
-          <Link href="/forgot-password" className="text-xs text-blue-600 hover:underline dark:text-blue-400">
+          <Label htmlFor="password">Password</Label>
+          <Link href="/forgot-password" className="text-xs text-primary hover:underline">
             Forgot password?
           </Link>
         </div>
-        <input
+        <Input
           id="password"
           type="password"
           required
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded-md bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
-      >
+      <Button type="submit" disabled={loading} className="w-full">
         {loading ? "Signing in…" : "Sign in"}
-      </button>
+      </Button>
 
       <div className="relative py-2">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-zinc-200 dark:border-zinc-700" />
+          <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-2 text-zinc-500 dark:bg-zinc-900">or</span>
+          <span className="bg-surface px-2 text-muted-fg">or</span>
         </div>
       </div>
 
-      <button
+      <Button
         type="button"
+        variant="secondary"
         disabled={loading}
         onClick={handleGoogleLogin}
-        className="w-full rounded-md border border-zinc-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-zinc-700"
+        className="w-full"
       >
+        <GoogleLogo className="h-4 w-4" />
         Continue with Google
-      </button>
+      </Button>
     </form>
   );
 }

@@ -18,8 +18,8 @@ export function TranslatedText({
   chatId,
   translateEnabled,
   originalClassName = "whitespace-pre-wrap break-words",
-  translationClassName = "mt-1.5 text-[10px] text-zinc-400",
-  loadingClassName = "mt-1.5 text-[10px] text-zinc-400",
+  translationClassName = "mt-1.5 text-[10px] text-muted-fg",
+  loadingClassName = "mt-1.5 text-[10px] text-muted-fg",
   italic = false,
 }: TranslatedTextProps) {
   const { isLoading, isEnglish, translated } = useTranslation(text, translateEnabled, {

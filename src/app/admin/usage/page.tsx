@@ -49,12 +49,12 @@ export default function AdminUsagePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Usage</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Usage</h1>
+          <p className="mt-1 text-sm text-muted-fg">
             AI reply suggestions generated per user.
           </p>
         </div>
-        <div className="flex gap-1 rounded-lg border border-zinc-200 p-1 dark:border-zinc-800">
+        <div className="flex gap-1 rounded-lg border border-border p-1">
           {WINDOWS.map((w) => (
             <button
               key={w.id}
@@ -62,8 +62,8 @@ export default function AdminUsagePage() {
               onClick={() => setWindow(w.id)}
               className={`rounded-md px-3 py-1 text-sm ${
                 window === w.id
-                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400"
+                  ? "bg-primary text-on-primary"
+                  : "text-muted-fg hover:bg-surface-2"
               }`}
             >
               {w.label}
@@ -79,14 +79,14 @@ export default function AdminUsagePage() {
           <p className="text-lg">
             <span className="font-semibold">{report.total}</span> suggestions in
             this period
-            <span className="text-zinc-500">
+            <span className="text-muted-fg">
               {" "}
               · {formatUsd(report.total_cost_usd)} estimated AI spend
             </span>
           </p>
-          <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+          <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-left text-sm">
-              <thead className="bg-zinc-50 dark:bg-zinc-900">
+              <thead className="bg-surface-2">
                 <tr>
                   <th className="px-4 py-3 font-medium">User</th>
                   <th className="px-4 py-3 font-medium">Role</th>
@@ -98,7 +98,7 @@ export default function AdminUsagePage() {
                 {report.users.map((u) => (
                   <tr
                     key={u.user_id}
-                    className="border-t border-zinc-200 dark:border-zinc-800"
+                    className="border-t border-border"
                   >
                     <td className="px-4 py-3">
                       {u.full_name ?? u.email ?? u.user_id.slice(0, 8)}

@@ -21,11 +21,11 @@ export function WaAccountPersonaSelect({ account, agents, onUpdated }: WaAccount
 
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="text-zinc-500">Default persona</span>
+      <span className="text-muted-fg">Default persona</span>
       <select
         defaultValue={account.default_persona_id ?? ""}
         onChange={(e) => handleChange(e.target.value)}
-        className="rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        className="rounded border border-input px-2 py-1 text-sm"
       >
         <option value="">Global / first agent</option>
         {agents.map((a) => (

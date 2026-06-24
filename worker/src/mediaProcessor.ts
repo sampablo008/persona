@@ -1,6 +1,7 @@
 import {
   downloadMediaMessage,
   getContentType,
+  normalizeMessageContent,
   type proto,
   type WAMessage,
   type WASocket,
@@ -26,7 +27,7 @@ function extensionForMime(mime: string): string {
 }
 
 function isMediaMessage(msg: WAMessage): boolean {
-  const type = getContentType(msg.message ?? undefined);
+  const type = getContentType(normalizeMessageContent(msg.message ?? undefined));
   return (
     type === "imageMessage" ||
     type === "audioMessage" ||
@@ -161,7 +162,7 @@ export async function processMessageMedia(
       },
     );
 
-    const content = msg.message;
+    const content = normalizeMessageContent(msg.message ?? undefined);
     const mediaType = getContentType(content ?? undefined);
     let mime = "application/octet-stream";
     if (mediaType === "imageMessage") mime = content?.imageMessage?.mimetype ?? "image/jpeg";

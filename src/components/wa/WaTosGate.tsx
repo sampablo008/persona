@@ -24,16 +24,16 @@ export function WaTosGate({ children, onBlockedChange }: WaTosGateProps) {
   }
 
   if (accepted === null) {
-    return <p className="text-sm text-zinc-500">Loading…</p>;
+    return <p className="text-sm text-muted-fg">Loading…</p>;
   }
 
   if (!accepted) {
     return (
-      <div className="space-y-4 rounded-lg border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950">
-        <h2 className="text-lg font-medium text-amber-950 dark:text-amber-100">
+      <div className="space-y-4 rounded-lg border border-warning/30 bg-warning-bg p-5">
+        <h2 className="text-lg font-medium text-warning-fg">
           WhatsApp integration terms
         </h2>
-        <ul className="list-inside list-disc space-y-2 text-sm text-amber-900 dark:text-amber-200">
+        <ul className="list-inside list-disc space-y-2 text-sm text-warning-fg">
           <li>
             This uses an unofficial WhatsApp API (Baileys). Meta may restrict or ban accounts that
             violate their terms.
@@ -48,7 +48,7 @@ export function WaTosGate({ children, onBlockedChange }: WaTosGateProps) {
         <button
           type="button"
           onClick={handleAccept}
-          className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white dark:bg-zinc-100 dark:text-zinc-900"
+          className="rounded-md bg-primary px-4 py-2 text-sm text-on-primary hover:bg-primary-hover"
         >
           I understand — continue
         </button>

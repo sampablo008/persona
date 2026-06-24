@@ -67,7 +67,7 @@ export function WaAccountList({ accounts, agents, onRefresh }: WaAccountListProp
 
   return (
     <>
-      <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+      <ul className="divide-y divide-border rounded-lg border border-border">
         {accounts.map((account) => {
           const label = account.display_name || account.phone || "WhatsApp account";
           const busy = busyId === account.id;
@@ -83,10 +83,10 @@ export function WaAccountList({ accounts, agents, onRefresh }: WaAccountListProp
                   <WaStatusBadge status={account.session_status} />
                 </div>
                 {account.phone ? (
-                  <p className="text-sm text-zinc-500">+{account.phone}</p>
+                  <p className="text-sm text-muted-fg">+{account.phone}</p>
                 ) : null}
                 {account.last_seen_at ? (
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-muted-fg">
                     Last seen {new Date(account.last_seen_at).toLocaleString()}
                   </p>
                 ) : null}
@@ -105,7 +105,7 @@ export function WaAccountList({ accounts, agents, onRefresh }: WaAccountListProp
                     type="button"
                     disabled={busy}
                     onClick={() => openConnect(account)}
-                    className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+                    className="rounded-md bg-primary px-3 py-1.5 text-sm text-on-primary hover:bg-primary-hover disabled:opacity-50"
                   >
                     {account.session_status === "qr_pending" ? "Show QR" : "Connect"}
                   </button>
@@ -114,7 +114,7 @@ export function WaAccountList({ accounts, agents, onRefresh }: WaAccountListProp
                     type="button"
                     disabled={busy}
                     onClick={() => handleDisconnect(account)}
-                    className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-zinc-700"
+                    className="rounded-md border border-input px-3 py-1.5 text-sm disabled:opacity-50"
                   >
                     Disconnect
                   </button>
@@ -123,7 +123,7 @@ export function WaAccountList({ accounts, agents, onRefresh }: WaAccountListProp
                   type="button"
                   disabled={busy}
                   onClick={() => handleDelete(account)}
-                  className="rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-600 disabled:opacity-50 dark:border-red-900 dark:text-red-400"
+                  className="rounded-md border border-destructive/30 px-3 py-1.5 text-sm text-destructive disabled:opacity-50"
                 >
                   Remove
                 </button>

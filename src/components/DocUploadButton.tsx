@@ -57,11 +57,11 @@ export function DocUploadButton({ onText, maxLength, disabled }: Props) {
         type="button"
         disabled={disabled || isParsing}
         onClick={() => inputRef.current?.click()}
-        className="rounded-md border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+        className="rounded-md border border-input bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-fg hover:bg-surface-2 disabled:opacity-50"
       >
         {isParsing ? "Reading file…" : "Upload document"}
       </button>
-      <span className="text-xs text-zinc-500 dark:text-zinc-400">
+      <span className="text-xs text-muted-fg">
         .md, .txt, or .pdf — replaces field content
       </span>
     </div>

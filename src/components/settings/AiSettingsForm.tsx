@@ -82,20 +82,20 @@ export function AiSettingsForm() {
   }
 
   if (loading) {
-    return <p className="text-zinc-500">Loading…</p>;
+    return <p className="text-muted-fg">Loading…</p>;
   }
 
   return (
     <form onSubmit={handleSave} className="max-w-lg space-y-6">
       {usage ? (
-        <div className="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
+        <div className="rounded-lg border border-border p-4 text-sm">
           <p>
             Suggestions today:{" "}
             <strong>
               {usage.suggestions.used} / {usage.suggestions.cap}
             </strong>
           </p>
-          <p className="mt-1 text-zinc-500">
+          <p className="mt-1 text-muted-fg">
             Send limit: {usage.sendLimitPerMinute} messages/min per account
           </p>
         </div>
@@ -107,7 +107,7 @@ export function AiSettingsForm() {
           <select
             value={defaultPersonaId}
             onChange={(e) => setDefaultPersonaId(e.target.value)}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="w-full rounded-md border border-input px-3 py-2 text-sm"
           >
             <option value="">None (first available)</option>
             {agents.map((a) => (
@@ -116,7 +116,7 @@ export function AiSettingsForm() {
               </option>
             ))}
           </select>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted-fg">
             Used when a chat has no persona override (Inherit default).
           </p>
         </label>
@@ -138,12 +138,12 @@ export function AiSettingsForm() {
             max={1000}
             value={dailyCap}
             onChange={(e) => setDailyCap(Number(e.target.value))}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="w-full rounded-md border border-input px-3 py-2 text-sm"
           />
         </label>
 
         {agents.length === 0 ? (
-          <p className="text-sm text-amber-700 dark:text-amber-300">
+          <p className="text-sm text-warning">
             No personas yet.{" "}
             <Link href="/admin/personas/new" className="underline">
               Create one
@@ -156,7 +156,7 @@ export function AiSettingsForm() {
       <button
         type="submit"
         disabled={saving}
-        className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        className="rounded-md bg-primary px-4 py-2 text-sm text-on-primary hover:bg-primary-hover disabled:opacity-50"
       >
         {saving ? "Saving…" : "Save"}
       </button>

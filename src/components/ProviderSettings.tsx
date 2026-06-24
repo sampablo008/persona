@@ -13,7 +13,7 @@ export function ProviderSettings({ compact = false }: Props) {
 
   if (isLoading) {
     return compact ? (
-      <div className="h-16 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+      <div className="h-16 animate-pulse rounded-lg bg-surface-2" />
     ) : (
       <LoadingSkeleton variant="card" rows={1} />
     );
@@ -21,7 +21,7 @@ export function ProviderSettings({ compact = false }: Props) {
 
   if (error) {
     return (
-      <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+      <p className="rounded-lg border border-destructive/30 bg-destructive-bg px-4 py-3 text-sm text-destructive-fg">
         Could not load provider settings: {error}
       </p>
     );
@@ -29,7 +29,7 @@ export function ProviderSettings({ compact = false }: Props) {
 
   if (compact && missing.length === 0) {
     return (
-      <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+      <p className="rounded-lg border border-success/30 bg-success-bg px-4 py-3 text-sm text-success-fg">
         All LLM provider API keys are configured ({configured.length}/
         {providers.length}).
       </p>
@@ -37,7 +37,7 @@ export function ProviderSettings({ compact = false }: Props) {
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className="space-y-4 rounded-lg border border-border bg-surface p-5">
       <div>
         <h2
           className={
@@ -46,7 +46,7 @@ export function ProviderSettings({ compact = false }: Props) {
         >
           LLM providers
         </h2>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-muted-fg">
           {missing.length > 0
             ? `${missing.length} provider${missing.length === 1 ? "" : "s"} missing an API key`
             : "API keys detected for all supported providers"}
@@ -57,11 +57,11 @@ export function ProviderSettings({ compact = false }: Props) {
         {providers.map((provider) => (
           <li
             key={provider.id}
-            className="flex items-center justify-between rounded-md border border-zinc-100 px-3 py-2 text-sm dark:border-zinc-800"
+            className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm"
           >
             <div>
               <p className="font-medium">{provider.label}</p>
-              <p className="font-mono text-xs text-zinc-500">{provider.envKey}</p>
+              <p className="font-mono text-xs text-muted-fg">{provider.envKey}</p>
             </div>
             <StatusBadge configured={provider.configured} />
           </li>
@@ -69,11 +69,11 @@ export function ProviderSettings({ compact = false }: Props) {
       </ul>
 
       {missing.length > 0 ? (
-        <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+        <div className="rounded-md border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-warning-fg">
           <p className="font-medium">Missing API keys</p>
-          <p className="mt-1 text-amber-800 dark:text-amber-200">
+          <p className="mt-1 text-warning-fg">
             Add the variables above to{" "}
-            <code className="rounded bg-amber-100 px-1 dark:bg-amber-900">
+            <code className="rounded bg-warning/10 px-1">
               .env.local
             </code>{" "}
             (local) or your host&apos;s environment settings (production), then
@@ -89,7 +89,7 @@ export function ProviderSettings({ compact = false }: Props) {
           </ul>
         </div>
       ) : (
-        <p className="text-sm text-emerald-700 dark:text-emerald-300">
+        <p className="text-sm text-success">
           All providers ready. You can create agents with any provider.
         </p>
       )}
@@ -102,8 +102,8 @@ function StatusBadge({ configured }: { configured: boolean }) {
     <span
       className={`rounded-full px-2 py-0.5 text-xs font-medium ${
         configured
-          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
-          : "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+          ? "bg-success-bg text-success-fg"
+          : "bg-warning-bg text-warning-fg"
       }`}
     >
       {configured ? "Configured" : "Not set"}

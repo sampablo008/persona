@@ -1,15 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { WaAccount } from "@/schemas/wa";
 
 export function useWaAccounts() {
   const [data, setData] = useState<WaAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const hasLoadedRef = useRef(false);
 
   const refetch = useCallback(async () => {
-    setIsLoading(true);
+    // Only show the loading state on the first fetch. Background polls (e.g.
+    // while a QR is pending) must not toggle isLoading, or the page swaps to a
+    // skeleton on every poll and appears to constantly reload.
+    if (!hasLoadedRef.current) setIsLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/wa/accounts");
@@ -21,6 +25,7 @@ export function useWaAccounts() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
   }, []);

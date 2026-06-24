@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/Badge";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { useToast } from "@/components/Toast";
 import type { Profile } from "@/schemas/profile";
@@ -54,15 +55,23 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Users</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Users</h1>
+        <p className="mt-1 text-sm text-muted-fg">
           Promote operators to admin or demote admins to user.
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+      {users.length === 0 ? (
+        <div className="rounded-md border border-dashed border-border bg-surface p-12 text-center">
+          <p className="font-medium text-foreground">No users yet</p>
+          <p className="mt-1 text-sm text-muted-fg">
+            Users will appear here once they sign in.
+          </p>
+        </div>
+      ) : (
+      <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-left text-sm">
-          <thead className="bg-zinc-50 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+          <thead className="bg-surface-2 text-muted-fg">
             <tr>
               <th className="px-4 py-3 font-medium">Name</th>
               <th className="px-4 py-3 font-medium">Email</th>
@@ -75,30 +84,24 @@ export default function AdminUsersPage() {
             {users.map((u) => (
               <tr
                 key={u.id}
-                className="border-t border-zinc-200 dark:border-zinc-800"
+                className="border-t border-border"
               >
                 <td className="px-4 py-3">{u.full_name ?? "—"}</td>
                 <td className="px-4 py-3">{u.email ?? "—"}</td>
                 <td className="px-4 py-3">
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs ${
-                      u.role === "admin"
-                        ? "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200"
-                        : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
-                    }`}
-                  >
+                  <Badge tone={u.role === "admin" ? "primary" : "neutral"}>
                     {u.role}
-                  </span>
+                  </Badge>
                 </td>
                 <td className="px-4 py-3">{u.suggestions_today}</td>
                 <td className="px-4 py-3">
                   {u.is_self ? (
-                    <span className="text-xs text-zinc-400">You</span>
+                    <span className="text-xs text-muted-fg">You</span>
                   ) : u.role === "admin" ? (
                     <button
                       type="button"
                       onClick={() => void setRole(u.id, "user")}
-                      className="text-sm text-blue-600 hover:underline dark:text-blue-400"
+                      className="text-sm text-primary hover:underline"
                     >
                       Demote to user
                     </button>
@@ -106,7 +109,7 @@ export default function AdminUsersPage() {
                     <button
                       type="button"
                       onClick={() => void setRole(u.id, "admin")}
-                      className="text-sm text-blue-600 hover:underline dark:text-blue-400"
+                      className="text-sm text-primary hover:underline"
                     >
                       Promote to admin
                     </button>
@@ -117,6 +120,7 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 }

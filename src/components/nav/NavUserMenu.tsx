@@ -13,14 +13,14 @@ export function NavUserMenu({ profile, loading }: NavUserMenuProps) {
   if (!isSupabaseConfigured()) return null;
 
   if (loading) {
-    return <span className="text-sm text-zinc-400">…</span>;
+    return <span className="text-sm text-muted-fg">…</span>;
   }
 
   if (!profile) {
     return (
       <Link
         href="/login"
-        className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+        className="rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-surface-2"
       >
         Sign in
       </Link>
@@ -34,14 +34,14 @@ export function NavUserMenu({ profile, loading }: NavUserMenuProps) {
       <Link
         href="/settings/profile"
         title={profile.email ?? undefined}
-        className="max-w-[10rem] truncate text-sm text-zinc-600 hover:text-zinc-900 sm:max-w-[14rem] dark:text-zinc-400 dark:hover:text-zinc-100"
+        className="max-w-[10rem] truncate text-sm text-muted-fg hover:text-foreground sm:max-w-[14rem]"
       >
         {display}
       </Link>
       <Link
         href="/api/auth/logout"
         prefetch={false}
-        className="shrink-0 rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        className="shrink-0 rounded-md border border-input px-3 py-1.5 text-sm font-medium text-foreground hover:bg-surface-2"
       >
         Sign out
       </Link>

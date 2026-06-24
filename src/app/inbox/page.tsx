@@ -5,7 +5,7 @@ export default function InboxPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
       <div className="hidden shrink-0 md:block">
         <h1 className="text-xl font-semibold">Inbox</h1>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-muted-fg">
           Select a chat, pick a persona, and send replies with AI suggestions.
         </p>
       </div>

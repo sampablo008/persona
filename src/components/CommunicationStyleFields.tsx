@@ -22,12 +22,12 @@ export function CommunicationStyleFields({
   }
 
   return (
-    <div className="space-y-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+    <div className="space-y-4 rounded-lg border border-border p-4">
       <div>
-        <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+        <h3 className="text-sm font-semibold text-foreground">
           Texting & reply style
         </h3>
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-xs text-muted-fg">
           Controls how the assistant writes in chat — presets below, plus
           custom habits (don&apos;t use X, use Y). Applied on every reply without
           a separate compile step.
@@ -37,7 +37,7 @@ export function CommunicationStyleFields({
       <div className="grid gap-4 sm:grid-cols-2">
         {STYLE_FIELD_GROUPS.map((group) => (
           <label key={group.key} className="block space-y-1">
-            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <span className="text-sm font-medium text-muted-fg">
               {group.label}
             </span>
             <select
@@ -56,7 +56,7 @@ export function CommunicationStyleFields({
                 </option>
               ))}
             </select>
-            <span className="block text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="block text-xs text-muted-fg">
               {
                 group.options.find((o) => o.value === value[group.key])
                   ?.description
@@ -67,10 +67,10 @@ export function CommunicationStyleFields({
       </div>
 
       <label className="block space-y-1">
-        <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-sm font-medium text-muted-fg">
           Texting habits & word rules
         </span>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-muted-fg">
           Substitution rules, punctuation, and habits — e.g. don&apos;t use X,
           use Y instead.
         </p>
@@ -88,14 +88,14 @@ Keep replies to one short line unless they ask for detail`}
           }
         />
         {(value.textingHabits?.length ?? 0) > 0 && (
-          <span className="block text-xs text-zinc-400">
+          <span className="block text-xs text-muted-fg">
             {(value.textingHabits?.length ?? 0).toLocaleString()}/1,000 chars
           </span>
         )}
       </label>
 
       <label className="block space-y-1">
-        <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-sm font-medium text-muted-fg">
           Custom slang & dialect
         </span>
         <textarea
@@ -111,7 +111,7 @@ Keep replies to one short line unless they ask for detail`}
       </label>
 
       <label className="block space-y-1">
-        <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-sm font-medium text-muted-fg">
           Phrases to use
         </span>
         <textarea
@@ -127,7 +127,7 @@ Keep replies to one short line unless they ask for detail`}
       </label>
 
       <label className="block space-y-1">
-        <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-sm font-medium text-muted-fg">
           Phrases to avoid
         </span>
         <textarea
@@ -143,10 +143,10 @@ Keep replies to one short line unless they ask for detail`}
       </label>
 
       <details className="text-sm">
-        <summary className="cursor-pointer font-medium text-zinc-600 dark:text-zinc-400">
+        <summary className="cursor-pointer font-medium text-muted-fg">
           Preview style block (injected into chat)
         </summary>
-        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-zinc-50 p-3 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-surface-2 p-3 text-xs text-muted-fg">
           {previewCommunicationStyle(value)}
         </pre>
       </details>
@@ -155,4 +155,4 @@ Keep replies to one short line unless they ask for detail`}
 }
 
 const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
+  "w-full rounded-md border border-input bg-surface px-3 py-2 text-sm";

@@ -1,11 +1,10 @@
 import type { WaSessionStatus } from "@/schemas/wa";
 
 const STYLES: Record<WaSessionStatus, string> = {
-  connected:
-    "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  connecting: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  qr_pending: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
-  disconnected: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+  connected: "bg-success-bg text-success-fg",
+  connecting: "bg-warning-bg text-warning-fg",
+  qr_pending: "bg-warning-bg text-warning-fg",
+  disconnected: "bg-surface-2 text-muted-fg",
 };
 
 const LABELS: Record<WaSessionStatus, string> = {

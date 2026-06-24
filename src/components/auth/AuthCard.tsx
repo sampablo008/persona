@@ -11,18 +11,18 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
     <div className="mx-auto w-full max-w-md space-y-6">
       <div className="space-y-2 text-center">
-        <Link href="/" className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+        <Link href="/" className="text-sm font-semibold text-foreground">
           Persona
         </Link>
         <h1 className="text-2xl font-semibold">{title}</h1>
         {subtitle ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{subtitle}</p>
+          <p className="text-sm text-muted-fg">{subtitle}</p>
         ) : null}
       </div>
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-sm">
         {children}
       </div>
-      {footer ? <div className="text-center text-sm text-zinc-600 dark:text-zinc-400">{footer}</div> : null}
+      {footer ? <div className="text-center text-sm text-muted-fg">{footer}</div> : null}
     </div>
   );
 }
