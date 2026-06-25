@@ -13,6 +13,7 @@ import { WaAccountChip } from "@/components/wa/WaAccountChip";
 import { useWaAccounts } from "@/hooks/useWaAccounts";
 import { useWaChats } from "@/hooks/useWaChats";
 import { useWaMessages } from "@/hooks/useWaMessages";
+import { useChatTranslations } from "@/hooks/useChatTranslations";
 import { useWaRealtime } from "@/hooks/useWaRealtime";
 import { useSelectedWaAccount } from "@/hooks/useSelectedWaAccount";
 import { useChatSuggestion } from "@/hooks/useChatSuggestion";
@@ -45,8 +46,11 @@ export function InboxView() {
     loadMore,
     appendMessage,
     updateMessage,
+    patchTranslations,
     refetch: refetchMessages,
   } = useWaMessages(selectedChatId);
+
+  const translatingIds = useChatTranslations(selectedChatId, messages, patchTranslations);
 
   const selectedChat = chats.find((c) => c.id === selectedChatId) ?? null;
   const { showToast } = useToast();
@@ -292,6 +296,7 @@ export function InboxView() {
             agents={agents}
             isAdmin={isAdmin}
             messages={messages}
+            translatingIds={translatingIds}
             isLoading={messagesLoading}
             hasMore={hasMore}
             onLoadMore={loadMore}

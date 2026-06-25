@@ -7,7 +7,10 @@ const logger = pino({ level: process.env.LOG_LEVEL ?? "info" });
 const BUCKET = "wa-media";
 
 function avatarStoragePath(accountId: string, jid: string): string {
-  const safe = encodeURIComponent(jid);
+  // Sanitize to an alphanumeric key — NEVER encodeURIComponent here: percent
+  // chars become literal bytes in the storage key, then getPublicUrl re-encodes
+  // them (%40 -> %2540) and the object 404s. Keep the key URL-safe instead.
+  const safe = jid.replace(/[^a-zA-Z0-9]/g, "_");
   return `avatars/${accountId}/${safe}.jpg`;
 }
 
@@ -44,7 +47,10 @@ export async function syncContactProfile(
     .eq("jid", jid)
     .maybeSingle();
 
-  let avatarUrl = existing?.avatar_url ?? null;
+  // A correctly-built public URL for a sanitized key contains no '%'. If it
+  // does, it's an old broken-scheme URL — discard and re-fetch.
+  const existingAvatar = existing?.avatar_url ?? null;
+  let avatarUrl = existingAvatar && !existingAvatar.includes("%") ? existingAvatar : null;
 
   if (!avatarUrl) {
     try {
@@ -95,10 +101,18 @@ export async function syncContactProfile(
     }
   }
 
-  if (avatarUrl && avatarUrl !== existing?.avatar_url) {
+  if (avatarUrl && avatarUrl !== existingAvatar) {
     await supabase
       .from("wa_contacts")
       .update({ avatar_url: avatarUrl })
+      .eq("wa_account_id", accountId)
+      .eq("jid", jid);
+  } else if (!avatarUrl && existingAvatar?.includes("%")) {
+    // Old broken URL and re-fetch failed — clear it so UI shows the initial
+    // fallback instead of a broken image.
+    await supabase
+      .from("wa_contacts")
+      .update({ avatar_url: null })
       .eq("wa_account_id", accountId)
       .eq("jid", jid);
   }

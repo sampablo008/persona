@@ -20,6 +20,9 @@ function mapRow(row: Row): WaMessage {
     timestamp: row.timestamp,
     status: row.status,
     transcript: row.transcript,
+    translation_en: row.translation_en,
+    translated_lang: row.translated_lang,
+    translated_at: row.translated_at,
     created_at: row.created_at,
   };
 }
@@ -52,6 +55,39 @@ export async function updateMessage(
 
   if (error) throw new Error(error.message);
   return mapRow(data);
+}
+
+export async function getMessagesByIds(
+  supabase: SupabaseClient<Database>,
+  chatId: string,
+  ids: string[],
+): Promise<WaMessage[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from("wa_messages")
+    .select("*")
+    .eq("chat_id", chatId)
+    .in("id", ids);
+
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(mapRow);
+}
+
+/** Write-through persisted translations. One small update per row, run in parallel. */
+export async function setTranslations(
+  supabase: SupabaseClient<Database>,
+  updates: { id: string; translation_en: string; translated_lang: string }[],
+): Promise<void> {
+  const at = new Date().toISOString();
+  await Promise.all(
+    updates.map(async ({ id, translation_en, translated_lang }) => {
+      const { error } = await supabase
+        .from("wa_messages")
+        .update({ translation_en, translated_lang, translated_at: at })
+        .eq("id", id);
+      if (error) throw new Error(error.message);
+    }),
+  );
 }
 
 export async function listMessagesByChatId(

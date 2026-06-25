@@ -47,7 +47,7 @@ ${agent.goalCore}
 ${styleBlock}
 
 ${chunkSection ? `${chunkSection}\n\n` : ""}## Rules
-- Read the full conversation, summarize the situation briefly, then write ONE natural reply to their latest message.
+- Read the full conversation, summarize the situation briefly, then write ONE natural message for the operator to send next.
 - Match the persona voice. Sound human on WhatsApp — concise, 1–3 short sentences.
 - No markdown or meta commentary in the reply.
 - Do not claim to be AI in the suggested message.
@@ -68,12 +68,31 @@ export function buildWaSuggestionUserPrompt(
   history: WaMessage[],
   latestMessage: WaMessage,
   redactPii = true,
+  opts?: { mode?: "reply" | "follow_up"; languageAnchor?: string },
 ): string {
+  const mode = opts?.mode ?? "reply";
   const raw =
     latestMessage.body ?? latestMessage.transcript ?? `[${latestMessage.message_type}]`;
   const latestText = redactPiiOptional(raw, redactPii);
 
-  const languageRules = buildReplyLanguageRules(raw);
+  // Anchor language detection on what they last said, even when drafting a
+  // follow-up to our own message, so we keep replying in their language.
+  const languageRules = buildReplyLanguageRules(opts?.languageAnchor?.trim() || raw);
+
+  if (mode === "follow_up") {
+    return `## Conversation (oldest to newest)
+${formatHistory(history, redactPii)}
+
+## Situation
+You (the operator) sent the most recent message and they have not replied yet. Draft a natural follow-up that keeps the conversation alive — ask an engaging question or share something relevant. Do NOT repeat your last message or sound pushy. Keep it light and human.
+
+## Language
+${languageRules}
+
+Return JSON:
+- context_summary: 1–2 sentences in English summarizing the chat and why a follow-up makes sense now
+- reply: one WhatsApp follow-up message to send next (match their language per rules above)`;
+  }
 
   return `## Conversation (oldest to newest)
 ${formatHistory(history, redactPii)}

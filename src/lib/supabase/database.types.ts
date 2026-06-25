@@ -180,6 +180,9 @@ export type Database = {
           timestamp: string;
           status: WaMessageStatus;
           transcript: string | null;
+          translation_en: string | null;
+          translated_lang: string | null;
+          translated_at: string | null;
           created_at: string;
         };
         Insert: {
@@ -195,6 +198,9 @@ export type Database = {
           timestamp: string;
           status?: WaMessageStatus;
           transcript?: string | null;
+          translation_en?: string | null;
+          translated_lang?: string | null;
+          translated_at?: string | null;
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["wa_messages"]["Insert"]>;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { WaChat } from "@/schemas/wa";
 import { chatAvatarInitial, chatAvatarUrl } from "@/lib/chatDisplay";
 
@@ -19,13 +20,17 @@ export function ChatAvatar({ chat, size = "sm", className = "" }: ChatAvatarProp
   const url = chatAvatarUrl(chat);
   const initial = chatAvatarInitial(chat);
   const dim = sizeClasses[size];
+  // Track the URL that failed (not a bool) so a new URL auto-retries without
+  // needing an effect to reset state.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-  if (url) {
+  if (url && failedUrl !== url) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={url}
         alt=""
+        onError={() => setFailedUrl(url)}
         className={`shrink-0 rounded-full object-cover ${dim} ${className}`}
       />
     );

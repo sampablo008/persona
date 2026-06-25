@@ -36,6 +36,15 @@
   --radius-sm: 0.375rem; /* 6px  inputs/buttons */
   --radius-md: 0.625rem; /* 10px cards */
   --radius-lg: 1rem; /* 16px modals/bubbles */
+
+  /* WhatsApp chat surfaces (light) */
+  --wa-chat-bg: #efeae2;
+  --wa-bubble-in: #ffffff;
+  --wa-bubble-in-fg: #111b21;
+  --wa-bubble-out: #d9fdd3;
+  --wa-bubble-out-fg: #111b21;
+  --wa-date-pill: #ffffff;
+  --wa-date-pill-fg: #54656f;
 }
 
 /* ---- Design tokens (dark) ---- */
@@ -67,6 +76,15 @@
   --destructive-bg: #2a0a0a;
 
   --ring: #3b82f6;
+
+  /* WhatsApp chat surfaces (dark) */
+  --wa-chat-bg: #0b141a;
+  --wa-bubble-in: #202c33;
+  --wa-bubble-in-fg: #e9edef;
+  --wa-bubble-out: #005c4b;
+  --wa-bubble-out-fg: #e9edef;
+  --wa-date-pill: #1d282f;
+  --wa-date-pill-fg: #8696a0;
 }
 
 /* ---- Map tokens to Tailwind utilities (bg-primary, text-muted-fg, …) ---- */
@@ -121,6 +139,48 @@ body {
   .nums-tabular {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* ---- WhatsApp-style chat thread ---- */
+.wa-chat-bg {
+  background-color: var(--wa-chat-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23000000' fill-opacity='0.04'%3E%3Cpath d='M14 16a4 4 0 110-8 4 4 0 010 8zm0 2a6 6 0 100-12 6 6 0 000 12zM56 60a3 3 0 110-6 3 3 0 010 6zm10-34a2 2 0 100-4 2 2 0 000 4zM30 48a2 2 0 100-4 2 2 0 000 4zm40 18a4 4 0 110-8 4 4 0 010 8z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Message bubbles */
+.wa-bubble-out {
+  background-color: var(--wa-bubble-out);
+  color: var(--wa-bubble-out-fg);
+}
+.wa-bubble-in {
+  background-color: var(--wa-bubble-in);
+  color: var(--wa-bubble-in-fg);
+}
+
+/* Bubble tails — small triangle at the top corner, WhatsApp style */
+.wa-tail-out::after,
+.wa-tail-in::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 13px;
+}
+.wa-tail-out::after {
+  right: -8px;
+  background-color: var(--wa-bubble-out);
+  clip-path: polygon(0 0, 0 100%, 100% 0);
+}
+.wa-tail-in::after {
+  left: -8px;
+  background-color: var(--wa-bubble-in);
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+/* Date separator pill */
+.wa-date-pill {
+  background-color: var(--wa-date-pill);
+  color: var(--wa-date-pill-fg);
 }
 
 @media (prefers-reduced-motion: reduce) {

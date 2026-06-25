@@ -16,6 +16,7 @@ import {
 import { processMessageMedia } from "./mediaProcessor.js";
 import { syncContactProfile } from "./contactProfile.js";
 import {
+  applyHistorySync,
   upsertChatFromMessage,
   upsertContact,
   upsertMessage,
@@ -166,6 +167,45 @@ export class SessionManager {
     }
   }
 
+  /**
+   * Collapse an @lid jid to its PN (@s.whatsapp.net) form so a contact never
+   * spawns two chats. Prefers the cheap remoteJidAlt hint, then the socket's
+   * LID mapping store.
+   */
+  private async normalizeJidLive(
+    socket: WASocket,
+    jid: string | null | undefined,
+    alt?: string | null,
+  ): Promise<string | null> {
+    if (!jid) return jid ?? null;
+    if (!jid.endsWith("@lid")) return jid;
+    if (alt?.endsWith("@s.whatsapp.net")) return alt;
+    try {
+      const pn = await socket.signalRepository.lidMapping.getPNForLID(jid);
+      if (pn?.endsWith("@s.whatsapp.net")) return pn;
+    } catch {
+      // fall through — keep the lid jid
+    }
+    return jid;
+  }
+
+  /**
+   * Remove orphan @lid chat rows once. After LID normalization every contact
+   * lives under its PN jid; any leftover @lid chat is a duplicate whose
+   * messages are re-synced under the PN chat by history sync (FK cascade
+   * removes its messages). Safe + idempotent.
+   */
+  private async purgeLidDuplicateChats(accountId: string): Promise<void> {
+    const { error } = await this.supabase
+      .from("wa_chats")
+      .delete()
+      .eq("wa_account_id", accountId)
+      .like("jid", "%@lid");
+    if (error) {
+      logger.warn({ err: error, accountId }, "Failed to purge @lid duplicate chats");
+    }
+  }
+
   private queueProfileSync(entry: SessionEntry, socket: WASocket, jid: string | undefined | null) {
     if (!jid || jid.endsWith("@g.us") || jid.endsWith("@broadcast")) return;
     if (entry.profileSyncInFlight.has(jid)) return;
@@ -208,7 +248,7 @@ export class SessionManager {
       auth: entry.auth.state,
       logger: pino({ level: "silent" }),
       printQRInTerminal: false,
-      syncFullHistory: false,
+      syncFullHistory: true,
       markOnlineOnConnect: false,
     });
 
@@ -240,6 +280,7 @@ export class SessionManager {
           last_seen_at: new Date().toISOString(),
         });
         logger.info({ accountId: entry.accountId, phone }, "WhatsApp connected");
+        await this.purgeLidDuplicateChats(entry.accountId);
         void this.backfillContactProfiles(entry, socket);
       }
 
@@ -298,8 +339,18 @@ export class SessionManager {
       if (type !== "notify" && type !== "append") return;
       for (const msg of messages) {
         try {
-          const chatId = await upsertChatFromMessage(this.supabase, entry.accountId, msg);
-          this.queueProfileSync(entry, socket, msg.key.remoteJid);
+          const canonicalJid = await this.normalizeJidLive(
+            socket,
+            msg.key.remoteJid,
+            msg.key.remoteJidAlt,
+          );
+          const chatId = await upsertChatFromMessage(
+            this.supabase,
+            entry.accountId,
+            msg,
+            canonicalJid ?? undefined,
+          );
+          this.queueProfileSync(entry, socket, canonicalJid);
           if (chatId) {
             const row = await upsertMessage(this.supabase, chatId, msg);
             if (row) {
@@ -326,7 +377,11 @@ export class SessionManager {
       for (const update of updates) {
         try {
           const waMessageId = update.key.id;
-          const remoteJid = update.key.remoteJid;
+          const remoteJid = await this.normalizeJidLive(
+            socket,
+            update.key.remoteJid,
+            update.key.remoteJidAlt,
+          );
           if (!waMessageId || !remoteJid) continue;
 
           const { data: chat } = await this.supabase
@@ -354,11 +409,63 @@ export class SessionManager {
       if (entry.socket !== socket) return;
       for (const contact of contacts) {
         try {
-          await upsertContact(this.supabase, entry.accountId, contact);
-          this.queueProfileSync(entry, socket, contact.id);
+          const canonicalId = await this.normalizeJidLive(socket, contact.id);
+          await upsertContact(this.supabase, entry.accountId, {
+            ...contact,
+            id: canonicalId ?? contact.id,
+          });
+          this.queueProfileSync(entry, socket, canonicalId);
         } catch (err) {
           logger.error({ err, accountId: entry.accountId }, "Failed to sync contact");
         }
+      }
+    });
+
+    socket.ev.on("contacts.update", async (updates) => {
+      if (entry.socket !== socket) return;
+      for (const contact of updates) {
+        try {
+          if (!contact.id || (!contact.name && !contact.notify)) continue;
+          const canonicalId = await this.normalizeJidLive(socket, contact.id);
+          await upsertContact(this.supabase, entry.accountId, {
+            ...contact,
+            id: canonicalId ?? contact.id,
+          });
+        } catch (err) {
+          logger.error({ err, accountId: entry.accountId }, "Failed to update contact");
+        }
+      }
+    });
+
+    // Bulk backfill: the user's existing chat list, contacts, and past messages.
+    // Fires in chunks after connect; each chunk is idempotent.
+    socket.ev.on("messaging-history.set", async (payload) => {
+      if (entry.socket !== socket) return;
+      try {
+        const result = await applyHistorySync(
+          this.supabase,
+          entry.accountId,
+          {
+            chats: payload.chats ?? [],
+            contacts: payload.contacts ?? [],
+            messages: payload.messages ?? [],
+            lidPnMappings: payload.lidPnMappings ?? [],
+          },
+          (lids) => socket.signalRepository.lidMapping.getPNsForLIDs(lids),
+        );
+        logger.info(
+          {
+            accountId: entry.accountId,
+            ...result,
+            isLatest: payload.isLatest,
+            progress: payload.progress,
+          },
+          "History sync chunk ingested",
+        );
+        // Pull avatars/profile names for the newly created chats.
+        void this.backfillContactProfiles(entry, socket);
+      } catch (err) {
+        logger.error({ err, accountId: entry.accountId }, "Failed to ingest history sync");
       }
     });
   }

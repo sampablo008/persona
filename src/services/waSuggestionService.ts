@@ -74,20 +74,35 @@ function messageContent(msg: WaMessage): string {
   return msg.body?.trim() || msg.transcript?.trim() || "";
 }
 
+function isReadyForSuggestions(m: WaMessage): boolean {
+  const hasContent = Boolean(
+    messageContent(m) || (m.message_type === "image" && m.media_url),
+  );
+  if (!hasContent) return false;
+  if (
+    (m.message_type === "audio" && !m.transcript?.trim()) ||
+    (m.message_type === "image" && !m.body?.trim() && m.media_url)
+  ) {
+    return false;
+  }
+  return true;
+}
+
 function findLatestInbound(history: WaMessage[]): WaMessage | null {
   for (let i = history.length - 1; i >= 0; i--) {
     const m = history[i];
     if (!m || m.from_me) continue;
-    const hasContent = Boolean(
-      messageContent(m) || (m.message_type === "image" && m.media_url),
-    );
-    if (!hasContent) continue;
-    if (
-      (m.message_type === "audio" && !m.transcript?.trim()) ||
-      (m.message_type === "image" && !m.body?.trim() && m.media_url)
-    ) {
-      continue;
-    }
+    if (!isReadyForSuggestions(m)) continue;
+    return m;
+  }
+  return null;
+}
+
+/** Last ready message in either direction — the anchor we draft the next message from. */
+function findLatestReady(history: WaMessage[]): WaMessage | null {
+  for (let i = history.length - 1; i >= 0; i--) {
+    const m = history[i];
+    if (!m || !isReadyForSuggestions(m)) continue;
     return m;
   }
   return null;
@@ -190,7 +205,12 @@ export async function generateSuggestionForChat(
     throw new Error("No inbound messages to reply to yet");
   }
 
-  assertReadyForSuggestions(latestInbound);
+  // Anchor on the most recent message in either direction. When it's our own
+  // message, we draft a follow-up to keep the conversation going instead of
+  // waiting for them to reply.
+  const anchor = findLatestReady(history) ?? latestInbound;
+  const isFollowUp = anchor.from_me;
+  assertReadyForSuggestions(anchor);
 
   const prefs = await getUserAiPrefs(supabase, user.id);
   if (options?.force) {
@@ -202,31 +222,35 @@ export async function generateSuggestionForChat(
   if (
     existing &&
     !options?.force &&
-    existing.latest_message_id === latestInbound.id &&
+    existing.latest_message_id === anchor.id &&
     existing.reply.trim()
   ) {
     return existing;
   }
 
+  // Retrieval + language stay anchored on what they last said.
   const { persona, agent, resolved, retrievedChunks, redactPii } =
     await buildSuggestionContext(supabase, user.id, chat, latestInbound);
 
-  const latestText = messageContent(latestInbound);
+  const languageAnchor = messageContent(latestInbound);
+  const mode = isFollowUp ? "follow_up" : "reply";
 
   const { object, usage } = await generateObject({
     model: resolved.model,
     schema: ChatReplyOutputSchema,
     system: agent
-      ? buildWaSuggestionSystemPrompt(agent, retrievedChunks, latestText)
-      : buildWaSuggestionSystemPromptGeneric(latestText),
+      ? buildWaSuggestionSystemPrompt(agent, retrievedChunks, languageAnchor)
+      : buildWaSuggestionSystemPromptGeneric(languageAnchor),
     prompt: agent
-      ? buildWaSuggestionUserPrompt(history, latestInbound, redactPii)
-      : `Latest message:\n${redactPiiOptional(messageContent(latestInbound), redactPii)}\n\nConversation:\n${history.map((m) => `${m.from_me ? "Me" : "Them"}: ${messageContent(m) || `[${m.message_type}]`}`).join("\n")}`,
+      ? buildWaSuggestionUserPrompt(history, anchor, redactPii, { mode, languageAnchor })
+      : isFollowUp
+        ? `You sent the last message and they haven't replied yet. Draft a natural follow-up to keep the conversation going (don't repeat yourself).\n\nConversation:\n${history.map((m) => `${m.from_me ? "Me" : "Them"}: ${messageContent(m) || `[${m.message_type}]`}`).join("\n")}`
+        : `Latest message:\n${redactPiiOptional(messageContent(latestInbound), redactPii)}\n\nConversation:\n${history.map((m) => `${m.from_me ? "Me" : "Them"}: ${messageContent(m) || `[${m.message_type}]`}`).join("\n")}`,
     temperature: agent?.temperature ?? 0.8,
   });
 
   const suggestion = await aiSuggestionRepo.upsertChatSuggestion(chatId, {
-    latest_message_id: latestInbound.id,
+    latest_message_id: anchor.id,
     context_summary: object.context_summary,
     reply: object.reply,
     model: `${resolved.provider}/${resolved.modelId}`,
@@ -237,7 +261,7 @@ export async function generateSuggestionForChat(
   void waAuditService.logWaEvent(user.id, "suggestion_generated", {
     resourceType: "chat",
     resourceId: chatId,
-    metadata: { latestMessageId: latestInbound.id, personaId: persona.agentId },
+    metadata: { latestMessageId: anchor.id, followUp: isFollowUp, personaId: persona.agentId },
   });
 
   void recordSuggestionForUser(
@@ -355,6 +379,9 @@ export async function previewSuggestionsForChat(
     timestamp: new Date().toISOString(),
     status: "sent",
     transcript: null,
+    translation_en: null,
+    translated_lang: null,
+    translated_at: null,
     created_at: new Date().toISOString(),
   };
 

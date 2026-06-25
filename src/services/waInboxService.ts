@@ -1,8 +1,12 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { isLikelyEnglish } from "@/lib/language";
+import { isWithinTranslateWindow } from "@/lib/translationConstants";
+import { resolvePersonaForChat } from "@/lib/waPersonaResolve";
 import { assertWaSendRateLimit } from "@/lib/waRateLimit";
 import { waWorkerFetch, isWaWorkerConfigured } from "@/lib/waWorker";
+import { translateService } from "@/services/translateService";
 import * as waAuditService from "@/services/waAuditService";
 import * as waAccountRepo from "@/repositories/waAccountRepo";
 import * as waChatRepo from "@/repositories/waChatRepo";
@@ -39,7 +43,7 @@ export async function listChatsForAccount(
   if (!account || account.user_id !== user.id) throw new Error("Account not found");
 
   const [chats, contacts] = await Promise.all([
-    waChatRepo.listChatsByAccountId(supabase, accountId, 100),
+    waChatRepo.listChatsByAccountId(supabase, accountId, 500),
     waContactRepo.listContactsByAccountId(supabase, accountId),
   ]);
 
@@ -73,6 +77,62 @@ export async function listMessagesForChat(
 ): Promise<WaMessage[]> {
   const { supabase, chat } = await requireChatAccess(chatId);
   return waMessageRepo.listMessagesByChatId(supabase, chat.id, options);
+}
+
+export type MessageTranslation = { translation_en: string; translated_lang: string };
+
+/**
+ * Translate a batch of inbound messages and persist the result on each row, so
+ * the work happens at most once per message — ever. English messages are stored
+ * as-is (translated_lang = 'en', no LLM). Non-English messages go through ONE
+ * batched LLM call. Already-translated or outbound ids are skipped.
+ *
+ * Returns id -> translation for the ids that were (or already are) translated.
+ */
+export async function translateChatMessages(
+  chatId: string,
+  messageIds: string[],
+): Promise<Record<string, MessageTranslation>> {
+  const { supabase, user, chat } = await requireChatAccess(chatId);
+
+  const rows = await waMessageRepo.getMessagesByIds(supabase, chat.id, messageIds.slice(0, 100));
+  const candidates = rows
+    .filter((m) => !m.from_me && m.translation_en == null && isWithinTranslateWindow(m.timestamp))
+    .map((m) => ({ id: m.id, text: (m.body ?? m.transcript ?? "").trim() }))
+    .filter((c) => c.text.length > 0);
+
+  if (candidates.length === 0) return {};
+
+  const result: Record<string, MessageTranslation> = {};
+  const updates: { id: string; translation_en: string; translated_lang: string }[] = [];
+
+  const foreign: { id: string; text: string }[] = [];
+  for (const c of candidates) {
+    if (isLikelyEnglish(c.text)) {
+      const t: MessageTranslation = { translation_en: c.text, translated_lang: "en" };
+      result[c.id] = t;
+      updates.push({ id: c.id, ...t });
+    } else {
+      foreign.push(c);
+    }
+  }
+
+  if (foreign.length > 0) {
+    const persona = await resolvePersonaForChat(supabase, user.id, chat);
+    if (persona.agent) {
+      const translated = await translateService.translateMany(foreign, persona.agent);
+      for (const f of foreign) {
+        const en = translated.get(f.id);
+        if (!en) continue; // left null — a later batch can retry
+        const t: MessageTranslation = { translation_en: en, translated_lang: "non-en" };
+        result[f.id] = t;
+        updates.push({ id: f.id, ...t });
+      }
+    }
+  }
+
+  if (updates.length > 0) await waMessageRepo.setTranslations(supabase, updates);
+  return result;
 }
 
 export async function markChatRead(chatId: string): Promise<void> {

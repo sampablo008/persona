@@ -1,12 +1,11 @@
 "use client";
 
-import { useTranslation } from "@/hooks/useTranslation";
-
 type TranslatedTextProps = {
   text: string;
-  chatId: string;
-  /** When false, only the original text is shown. */
-  translateEnabled: boolean;
+  /** Persisted English translation, or null when source is English / not ready. */
+  translated: string | null;
+  /** Translation request in flight for this message. */
+  isLoading: boolean;
   originalClassName?: string;
   translationClassName?: string;
   loadingClassName?: string;
@@ -15,25 +14,20 @@ type TranslatedTextProps = {
 
 export function TranslatedText({
   text,
-  chatId,
-  translateEnabled,
+  translated,
+  isLoading,
   originalClassName = "whitespace-pre-wrap break-words",
   translationClassName = "mt-1.5 text-[10px] text-muted-fg",
   loadingClassName = "mt-1.5 text-[10px] text-muted-fg",
   italic = false,
 }: TranslatedTextProps) {
-  const { isLoading, isEnglish, translated } = useTranslation(text, translateEnabled, {
-    chatId,
-  });
-  const showTranslation = translateEnabled && !isEnglish && Boolean(translated);
-
   return (
     <>
       <p className={`${originalClassName} ${italic ? "italic opacity-80" : ""}`}>{text}</p>
-      {translateEnabled && isLoading ? (
+      {isLoading && !translated ? (
         <p className={loadingClassName}>translating…</p>
       ) : null}
-      {showTranslation ? (
+      {translated ? (
         <p className={translationClassName}>
           <span className="font-medium">In English:</span> {translated}
         </p>

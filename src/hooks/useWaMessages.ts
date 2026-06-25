@@ -59,6 +59,18 @@ export function useWaMessages(chatId: string | null) {
     setData((prev) => prev.map((m) => (m.id === msg.id ? msg : m)));
   }, []);
 
+  const patchTranslations = useCallback(
+    (translations: Record<string, { translation_en: string; translated_lang: string }>) => {
+      setData((prev) =>
+        prev.map((m) => {
+          const t = translations[m.id];
+          return t ? { ...m, translation_en: t.translation_en, translated_lang: t.translated_lang } : m;
+        }),
+      );
+    },
+    [],
+  );
+
   useEffect(() => {
     void refetch();
   }, [refetch]);
@@ -72,6 +84,7 @@ export function useWaMessages(chatId: string | null) {
     loadMore,
     appendMessage,
     updateMessage,
+    patchTranslations,
     setData,
   };
 }

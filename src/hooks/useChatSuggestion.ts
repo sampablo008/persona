@@ -22,6 +22,16 @@ function latestInbound(messages: WaMessage[]): WaMessage | null {
   return null;
 }
 
+/** Last ready message in either direction — the anchor we draft the next reply from. */
+function latestReady(messages: WaMessage[]): WaMessage | null {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (!m || !messageReady(m)) continue;
+    return m;
+  }
+  return null;
+}
+
 export function useChatSuggestion(
   chatId: string | null,
   messages: WaMessage[],
@@ -33,12 +43,11 @@ export function useChatSuggestion(
   const inbound = useMemo(() => latestInbound(messages), [messages]);
   const inboundId = inbound?.id ?? null;
 
-  /** Only suggest when we're waiting on a reply (last message is from them). */
-  const awaitingReply = useMemo(() => {
-    const last = messages.at(-1);
-    if (!last) return false;
-    return !last.from_me;
-  }, [messages]);
+  // Anchor on the last ready message in either direction. When it's our own
+  // message, the backend drafts a follow-up so suggestions keep coming without
+  // waiting for them to reply.
+  const anchor = useMemo(() => latestReady(messages), [messages]);
+  const anchorId = anchor?.id ?? null;
 
   const fetchCached = useCallback(async (id: string) => {
     const res = await fetch(`/api/wa/chats/${id}/suggestions`);
@@ -87,24 +96,15 @@ export function useChatSuggestion(
   }, [chatId]);
 
   useEffect(() => {
-    if (!chatId || !aiEnabled || !inboundId) {
+    // Need an active chat, AI on, at least one inbound message to ground the
+    // conversation, and a latest message to anchor on.
+    if (!chatId || !aiEnabled || !inboundId || !anchorId) {
       setState(null);
       return;
     }
 
-    if (!awaitingReply) {
-      void fetchCached(chatId).then((cached) => {
-        if (cached?.latest_message_id === inboundId && cached.reply.trim()) {
-          setState(cached);
-        } else {
-          setState(null);
-        }
-      });
-      return;
-    }
-
-    void loadOrGenerate(chatId, inboundId);
-  }, [chatId, aiEnabled, inboundId, awaitingReply, loadOrGenerate, fetchCached]);
+    void loadOrGenerate(chatId, anchorId);
+  }, [chatId, aiEnabled, inboundId, anchorId, loadOrGenerate]);
 
   const regenerate = useCallback(() => {
     if (!chatId) return;

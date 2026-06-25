@@ -118,6 +118,11 @@ export const WaMessageSchema = z.object({
   timestamp: z.string(),
   status: WaMessageStatusSchema,
   transcript: z.string().nullable(),
+  /** English of the display text (body ?? transcript). Null = not translated. */
+  translation_en: z.string().nullable(),
+  /** Detected source language ('en' = source already English, no LLM ran). */
+  translated_lang: z.string().nullable(),
+  translated_at: z.string().nullable(),
   created_at: z.string(),
 });
 

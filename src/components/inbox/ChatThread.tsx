@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { Inbox } from "@/components/icons";
 import { MessageBubble } from "@/components/inbox/MessageBubble";
@@ -19,6 +19,8 @@ type ChatThreadProps = {
   agents: Agent[];
   isAdmin?: boolean;
   messages: WaMessage[];
+  /** Message ids whose translation is currently in flight. */
+  translatingIds: Set<string>;
   isLoading: boolean;
   hasMore: boolean;
   onLoadMore: () => void;
@@ -48,6 +50,7 @@ export function ChatThread({
   agents,
   isAdmin = false,
   messages,
+  translatingIds,
   isLoading,
   hasMore,
   onLoadMore,
@@ -114,37 +117,58 @@ export function ChatThread({
         onBack={onBack}
       />
 
-      <div className="flex-1 overflow-y-auto p-4">
-        {hasMore ? (
-          <button
-            type="button"
-            onClick={onLoadMore}
-            className="mb-4 w-full text-center text-xs text-primary hover:underline"
-          >
-            Load older messages
-          </button>
-        ) : null}
+      <div className="wa-chat-bg flex-1 overflow-y-auto px-4 py-3 md:px-8 lg:px-16">
+        <div className="mx-auto flex max-w-3xl flex-col">
+          {hasMore ? (
+            <button
+              type="button"
+              onClick={onLoadMore}
+              className="wa-date-pill mx-auto mb-3 rounded-full px-3 py-1 text-xs shadow-sm hover:opacity-80"
+            >
+              Load older messages
+            </button>
+          ) : null}
 
-        {isLoading ? <LoadingSkeleton variant="chat" rows={6} /> : null}
+          {isLoading ? <LoadingSkeleton variant="chat" rows={6} /> : null}
 
-        {!isLoading && messages.length === 0 ? (
-          <p className="text-center text-sm text-muted-fg">No messages in this chat yet.</p>
-        ) : null}
+          {!isLoading && messages.length === 0 ? (
+            <p className="wa-date-pill mx-auto rounded-lg px-3 py-2 text-center text-sm shadow-sm">
+              No messages in this chat yet.
+            </p>
+          ) : null}
 
-        <div className="space-y-4">
-          {messages.map((msg) => (
-            <div key={msg.id} className={msg.from_me ? "" : "max-w-[90%]"}>
-              <MessageBubble
-                chatId={chat.id}
-                message={msg}
-                onEnrichMedia={onEnrichMedia}
-                onReply={canSend ? onReplyToMessage : undefined}
-                isReplyTarget={replyToMessage?.id === msg.id}
-              />
-            </div>
-          ))}
+          {messages.map((msg, i) => {
+            const prev = messages[i - 1];
+            const next = messages[i + 1];
+            const showDate = !prev || dayKey(prev.timestamp) !== dayKey(msg.timestamp);
+            const showTail =
+              !next ||
+              next.from_me !== msg.from_me ||
+              dayKey(next.timestamp) !== dayKey(msg.timestamp);
+            return (
+              <Fragment key={msg.id}>
+                {showDate ? (
+                  <div className="my-2 flex justify-center">
+                    <span className="wa-date-pill rounded-lg px-3 py-1 text-xs font-medium uppercase shadow-sm">
+                      {dayLabel(msg.timestamp)}
+                    </span>
+                  </div>
+                ) : null}
+                <div className={showTail ? "mb-2" : "mb-0.5"}>
+                  <MessageBubble
+                    message={msg}
+                    translating={translatingIds.has(msg.id)}
+                    onEnrichMedia={onEnrichMedia}
+                    onReply={canSend ? onReplyToMessage : undefined}
+                    isReplyTarget={replyToMessage?.id === msg.id}
+                    showTail={showTail}
+                  />
+                </div>
+              </Fragment>
+            );
+          })}
+          <div ref={bottomRef} />
         </div>
-        <div ref={bottomRef} />
       </div>
 
       {replyToMessage ? (
@@ -173,6 +197,23 @@ export function ChatThread({
       />
     </div>
   );
+}
+
+/** Stable per-day key (local time) for grouping messages by date. */
+function dayKey(iso: string): string {
+  return new Date(iso).toDateString();
+}
+
+/** WhatsApp-style date separator label: Today / Yesterday / full date. */
+function dayLabel(iso: string): string {
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+
+  if (d.toDateString() === today.toDateString()) return "Today";
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return d.toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" });
 }
 
 function latestInboundReferenceText(messages: WaMessage[]): string | null {
